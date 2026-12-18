@@ -27,34 +27,18 @@
 
 html {
   background-color: #141311;
-  scroll-behavior: auto;
-}
-
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #F5F1EA;
-  color: #141311;
+  background-color: #141311;
+  color: #FAF8F4;
   overflow-x: hidden;
+  /* Strictly preserve standard native browser pointer everywhere */
+  cursor: auto;
 }
 
-/* Editorial typography defaults */
 .font-editorial {
   font-family: var(--font-serif);
   font-feature-settings: "liga" 1, "kern" 1;
@@ -68,7 +52,7 @@ body {
   text-wrap: balance;
 }
 
-/* Custom subtle architectural scrollbar */
+/* Subtle architectural scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -85,19 +69,7 @@ body {
   background: #9E7B56;
 }
 
-/* Desktop custom cursor support without breaking accessibility */
-@media (pointer: fine) {
-  body.custom-cursor-active {
-    cursor: none;
-  }
-  body.custom-cursor-active a,
-  body.custom-cursor-active button,
-  body.custom-cursor-active [data-cursor] {
-    cursor: none;
-  }
-}
-
-/* Respect reduced motion globally */
+/* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

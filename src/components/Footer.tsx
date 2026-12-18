@@ -1,67 +1,60 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { SERVICES, STUDIO_INFO, type ServiceItem } from '../data/studioData';
+import { ArrowUpRight, Database } from 'lucide-react';
+import { STUDIO_INFO, type ServiceItem } from '../data/studioData';
 
 interface FooterProps {
-  onNavigateHome: (sectionId?: string) => void;
+  services: ServiceItem[];
+  onJumpToScene: (sceneIndex: number) => void;
   onSelectService: (service: ServiceItem) => void;
   onOpenInquiry: () => void;
+  onOpenCMS: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
-  onNavigateHome,
+  services,
+  onJumpToScene,
   onSelectService,
   onOpenInquiry,
+  onOpenCMS,
 }) => {
   return (
-    <footer className="w-full bg-[#141311] text-[#FAF8F4] border-t border-[#FAF8F4]/10">
-      {/* Studio Invitation Band */}
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-20 lg:py-28 border-b border-[#FAF8F4]/10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-          <div className="lg:col-span-8">
-            <span className="text-xs tracking-[0.22em] text-[#B59168]">Private Commissions</span>
-            <h2 className="font-editorial text-[clamp(2.5rem,5vw,4.8rem)] leading-[1.03] font-light text-[#FAF8F4] mt-4 text-balance">
-              Let Us Shape an Architectural World Around You.
-            </h2>
-          </div>
-          <div className="lg:col-span-4 lg:flex lg:justify-end">
-            <button
-              type="button"
-              onClick={onOpenInquiry}
-              data-cursor="Explore"
-              className="group inline-flex items-center gap-3 bg-[#FAF8F4] text-[#141311] px-8 py-4 text-xs font-medium tracking-[0.16em] hover:bg-[#9E7B56] hover:text-[#FAF8F4] transition-colors whitespace-nowrap"
-            >
-              <span>Book a Studio Consultation</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <footer className="relative z-20 w-full bg-[#141311] text-[#FAF8F4] border-t border-[#FAF8F4]/10">
       {/* Studio Index & Verified Contact Details */}
-      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16 grid grid-cols-1 md:grid-cols-12 gap-12">
+      <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-16 lg:py-20 grid grid-cols-1 md:grid-cols-12 gap-12">
         <div className="md:col-span-4">
           <button
             type="button"
-            onClick={() => onNavigateHome()}
-            className="font-editorial text-3xl tracking-[0.24em] font-light text-[#FAF8F4]"
+            onClick={() => onJumpToScene(0)}
+            className="cursor-pointer font-editorial text-3xl tracking-[0.26em] font-light text-[#FAF8F4] hover:text-[#B59168] transition-colors"
           >
             LIKAH
           </button>
           <p className="mt-4 text-sm text-[#C7BEB1]/80 leading-relaxed max-w-xs font-light">
-            {STUDIO_INFO.tagline}. Designing thoughtful residential, commercial, and public spaces.
+            {STUDIO_INFO.tagline}. Thoughtfully imagined spaces and experiences crafted in Kerala.
           </p>
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={onOpenInquiry}
+              className="cursor-pointer group inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.16em] text-[#FAF8F4] border-b border-[#B59168] pb-1 hover:text-[#B59168] transition-colors"
+            >
+              <span>Start a Project</span>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
 
         <div className="md:col-span-4">
-          <span className="text-xs tracking-[0.18em] text-[#B59168] block mb-4">Disciplines</span>
+          <span className="text-xs uppercase tracking-[0.18em] text-[#B59168] block mb-4">
+            Disciplines
+          </span>
           <ul className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm text-[#DDD6CB]/85">
-            {SERVICES.map((service) => (
+            {services.map((service) => (
               <li key={service.id}>
                 <button
                   type="button"
                   onClick={() => onSelectService(service)}
-                  className="hover:text-[#FAF8F4] transition-colors text-left"
+                  className="cursor-pointer hover:text-[#FAF8F4] transition-colors text-left"
                 >
                   {service.title}
                 </button>
@@ -71,7 +64,9 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         <div className="md:col-span-4">
-          <span className="text-xs tracking-[0.18em] text-[#B59168] block mb-4">Studio Address</span>
+          <span className="text-xs uppercase tracking-[0.18em] text-[#B59168] block mb-4">
+            Studio Address
+          </span>
           <address className="not-italic text-sm text-[#DDD6CB]/85 leading-relaxed space-y-2.5 font-light">
             <p>{STUDIO_INFO.address}</p>
             <p>
@@ -88,30 +83,38 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
       </div>
 
-      {/* Quiet Bottom Legal Line */}
+      {/* Quiet Bottom Legal & CMS Manifest Line */}
       <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-6 border-t border-[#FAF8F4]/8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8B7F71]">
         <span>© {new Date().getFullYear()} LIKAH Design Studio. All rights reserved.</span>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-6">
           <button
             type="button"
-            onClick={() => onNavigateHome('spatial-experience')}
-            className="hover:text-[#DDD6CB] transition-colors"
+            onClick={() => onJumpToScene(0)}
+            className="cursor-pointer hover:text-[#DDD6CB] transition-colors"
           >
-            3D Pavilion
+            Grand Entrance
           </button>
           <button
             type="button"
-            onClick={() => onNavigateHome('projects')}
-            className="hover:text-[#DDD6CB] transition-colors"
+            onClick={() => onJumpToScene(5)}
+            className="cursor-pointer hover:text-[#DDD6CB] transition-colors"
           >
             Projects
           </button>
           <button
             type="button"
-            onClick={() => onNavigateHome('process')}
-            className="hover:text-[#DDD6CB] transition-colors"
+            onClick={() => onJumpToScene(7)}
+            className="cursor-pointer hover:text-[#DDD6CB] transition-colors"
           >
-            Process
+            Philosophy
+          </button>
+          <button
+            type="button"
+            onClick={onOpenCMS}
+            className="cursor-pointer inline-flex items-center gap-1.5 text-[#B59168]/85 hover:text-[#FAF8F4] transition-colors"
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>Studio CMS &amp; Asset Manifest</span>
           </button>
         </div>
       </div>

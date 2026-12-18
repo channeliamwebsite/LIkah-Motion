@@ -1,0 +1,189 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'channeliamwebsite@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // Entity Validation Blueprints (Pillar 2: Anti-Update-Gap)
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'slug', 'number', 'title', 'category', 'location',
+          'summary', 'heroImageUrl', 'published', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug', 'number', 'title', 'subtitle', 'category', 'location',
+          'scope', 'summary', 'heroImageUrl', 'transitionVideoUrl',
+          'published', 'order', 'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 100 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.number is string && data.number.size() >= 2 && data.number.size() <= 6 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        isOptionalString(data, 'subtitle', 220) &&
+        data.category is string && data.category in ['Architecture', 'Interiors', 'Residential', 'Landscape'] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        isOptionalString(data, 'scope', 200) &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1200 &&
+        data.heroImageUrl is string && data.heroImageUrl.size() >= 5 && data.heroImageUrl.size() <= 600 &&
+        isOptionalString(data, 'transitionVideoUrl', 600) &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 999 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll([
+          'sceneNumber', 'sceneTitle', 'projectName', 'imageUrl',
+          'sourceUrl', 'width', 'height', 'altText', 'transitionStatus', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sceneNumber', 'sceneTitle', 'projectName', 'imageUrl',
+          'sourceUrl', 'width', 'height', 'altText',
+          'transitionVideoUrl', 'transitionStatus', 'updatedAt'
+        ]) &&
+        data.sceneNumber is string && data.sceneNumber.size() >= 2 && data.sceneNumber.size() <= 10 &&
+        data.sceneTitle is string && data.sceneTitle.size() >= 2 && data.sceneTitle.size() <= 120 &&
+        data.projectName is string && data.projectName.size() >= 2 && data.projectName.size() <= 140 &&
+        data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 600 &&
+        data.sourceUrl is string && data.sourceUrl.size() >= 5 && data.sourceUrl.size() <= 600 &&
+        data.width is number && data.width > 0 && data.width <= 12000 &&
+        data.height is number && data.height > 0 && data.height <= 12000 &&
+        data.altText is string && data.altText.size() >= 4 && data.altText.size() <= 300 &&
+        isOptionalString(data, 'transitionVideoUrl', 600) &&
+        data.transitionStatus is string && data.transitionStatus in ['ready', 'pending-video'] &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'number', 'title', 'shortDesc', 'philosophy', 'imageUrl', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'number', 'title', 'shortDesc', 'philosophy', 'imageUrl', 'order', 'updatedAt'
+        ]) &&
+        data.number is string && data.number.size() >= 2 && data.number.size() <= 6 &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+        data.shortDesc is string && data.shortDesc.size() >= 10 && data.shortDesc.size() <= 400 &&
+        data.philosophy is string && data.philosophy.size() >= 10 && data.philosophy.size() <= 1200 &&
+        data.imageUrl is string && data.imageUrl.size() >= 5 && data.imageUrl.size() <= 600 &&
+        data.order is number && data.order >= 0 && data.order <= 99 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['name', 'email', 'discipline', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'email', 'phone', 'discipline', 'message', 'status', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        isOptionalString(data, 'phone', 40) &&
+        data.discipline is string && data.discipline.size() >= 2 && data.discipline.size() <= 100 &&
+        isOptionalString(data, 'message', 2000) &&
+        data.status is string && data.status in ['new', 'reviewed', 'archived'];
+    }
+
+    // 1. Projects Collection (Public published catalog; Verified Admin CRUD)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(projectId) && isValidProject(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(projectId) && isValidProject(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'number', 'title', 'subtitle', 'category', 'location',
+          'scope', 'summary', 'heroImageUrl', 'transitionVideoUrl',
+          'published', 'order', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+    }
+
+    // 2. Media Assets Collection (Authentic LIKAH photography & transition video manifest)
+    match /mediaAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(assetId) && isValidMediaAsset(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(assetId) && isValidMediaAsset(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'sceneNumber', 'sceneTitle', 'projectName', 'imageUrl',
+          'sourceUrl', 'width', 'height', 'altText',
+          'transitionVideoUrl', 'transitionStatus', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(assetId) && isAdmin();
+    }
+
+    // 3. Services Collection
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(serviceId) && isValidService(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(serviceId) && isValidService(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'number', 'title', 'shortDesc', 'philosophy', 'imageUrl', 'order', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(serviceId) && isAdmin();
+    }
+
+    // 4. Enquiries Collection (Strict PII Isolation: Public create only, Admin read/manage)
+    match /enquiries/{enquiryId} {
+      allow get: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) && (
+          isAdmin() &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
+    }
+
+    // 5. Admins Collection (Read-only for self/admin; no client privilege escalation)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

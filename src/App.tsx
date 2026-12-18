@@ -1,230 +1,248 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { PROJECTS, SERVICES, type ProjectItem, type ServiceItem } from './data/studioData';
-import { SmoothScroll, useSmoothScroll } from './components/SmoothScroll';
-import { InteractiveCursor } from './components/InteractiveCursor';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  DEFAULT_PROJECTS,
+  DEFAULT_SERVICES,
+  type ProjectItem,
+  type ServiceItem,
+} from './data/studioData';
+import {
+  AUTHENTIC_ASSET_MANIFEST,
+  TRANSITION_VIDEO_SLOTS,
+  type MediaAssetEntry,
+  type TransitionVideoSlot,
+} from './data/assetManifest';
+import {
+  fetchMediaManifestOverrides,
+  fetchPublishedProjects,
+  fetchStudioServices,
+} from './lib/cmsService';
+import { testConnection } from './lib/firebase';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
-import { PageTransition } from './components/PageTransition';
-import { CinematicHero } from './components/CinematicHero';
-import { ArchitecturalScene3D } from './components/ArchitecturalScene3D';
-import { AboutStory } from './components/AboutStory';
-import { PinnedProjectShowcase } from './components/PinnedProjectShowcase';
-import { ProjectGallery } from './components/ProjectGallery';
-import { InteractiveServices } from './components/InteractiveServices';
-import { ProcessTimeline } from './components/ProcessTimeline';
+import { CinematicTourEngine, type TourSceneDef } from './components/CinematicTourEngine';
 import { ProjectDetailView } from './components/ProjectDetailView';
 import { ServiceDetailView } from './components/ServiceDetailView';
-import { InquiryModal } from './components/InquiryModal';
 import { Footer } from './components/Footer';
+import { InquiryModal } from './components/InquiryModal';
+import { StudioCMSModal } from './components/StudioCMSModal';
+import { PageTransition } from './components/PageTransition';
 
-type RouteView =
-  | { type: 'home' }
-  | { type: 'project'; id: string }
-  | { type: 'service'; id: string };
+type RouteState =
+  | { view: 'home' }
+  | { view: 'project'; slug: string }
+  | { view: 'service'; id: string };
 
-function parseHashRoute(): RouteView {
-  if (typeof window === 'undefined') return { type: 'home' };
-  const hash = window.location.hash.replace(/^#\/?/, '');
+function parseHashRoute(projects: ProjectItem[], services: ServiceItem[]): RouteState {
+  const hash = window.location.hash.replace(/^#/, '');
   if (hash.startsWith('project/')) {
-    const id = hash.slice('project/'.length);
-    if (PROJECTS.some((p) => p.id === id)) {
-      return { type: 'project', id };
+    const slug = hash.slice('project/'.length);
+    if (projects.some((p) => p.slug === slug)) {
+      return { view: 'project', slug };
     }
   }
   if (hash.startsWith('service/')) {
     const id = hash.slice('service/'.length);
-    if (SERVICES.some((s) => s.id === id)) {
-      return { type: 'service', id };
+    if (services.some((s) => s.id === id)) {
+      return { view: 'service', id };
     }
   }
-  return { type: 'home' };
+  return { view: 'home' };
 }
 
-interface StudioContentProps {
-  route: RouteView;
-  setRoute: React.Dispatch<React.SetStateAction<RouteView>>;
-  introPlayed: boolean;
-  onIntroComplete: () => void;
-}
+function LikahStudioShell() {
+  const [projects, setProjects] = useState<ProjectItem[]>(DEFAULT_PROJECTS);
+  const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
+  const [assets, setAssets] = useState<MediaAssetEntry[]>(AUTHENTIC_ASSET_MANIFEST);
+  const [transitionSlots, setTransitionSlots] =
+    useState<TransitionVideoSlot[]>(TRANSITION_VIDEO_SLOTS);
 
-const StudioContent: React.FC<StudioContentProps> = ({
-  route,
-  setRoute,
-  introPlayed,
-  onIntroComplete,
-}) => {
-  const { scrollTo } = useSmoothScroll();
+  const [route, setRoute] = useState<RouteState>(() =>
+    parseHashRoute(DEFAULT_PROJECTS, DEFAULT_SERVICES)
+  );
+  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquirySubject, setInquirySubject] = useState('');
+  const [cmsOpen, setCmsOpen] = useState(false);
 
-  const openInquiry = useCallback((subject?: string) => {
-    setInquirySubject(subject ?? '');
+  const scrollToSceneRef = useRef<((sceneIndex: number) => void) | null>(null);
+  const pendingSceneJumpRef = useRef<number | null>(null);
+
+  const refreshStudioData = useCallback(async () => {
+    const [nextProjects, nextServices, mediaBundle] = await Promise.all([
+      fetchPublishedProjects(),
+      fetchStudioServices(),
+      fetchMediaManifestOverrides(),
+    ]);
+    setProjects(nextProjects);
+    setServices(nextServices);
+    setAssets(mediaBundle.assets);
+    setTransitionSlots(mediaBundle.transitionSlots);
+  }, []);
+
+  useEffect(() => {
+    void testConnection();
+    void refreshStudioData();
+  }, [refreshStudioData]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setRoute(parseHashRoute(projects, services));
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [projects, services]);
+
+  // Complete deferred jump to scene when navigating back to home from a project/service page
+  useEffect(() => {
+    if (route.view !== 'home' || pendingSceneJumpRef.current === null) return;
+    const targetScene = pendingSceneJumpRef.current;
+    pendingSceneJumpRef.current = null;
+    const timer = window.setTimeout(() => {
+      if (scrollToSceneRef.current) {
+        scrollToSceneRef.current(targetScene);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 380);
+    return () => window.clearTimeout(timer);
+  }, [route.view]);
+
+  const handleJumpToScene = useCallback(
+    (sceneIndex: number) => {
+      if (route.view !== 'home') {
+        pendingSceneJumpRef.current = sceneIndex;
+        window.history.pushState(null, '', '#home');
+        setRoute({ view: 'home' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      if (scrollToSceneRef.current) {
+        scrollToSceneRef.current(sceneIndex);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [route.view]
+  );
+
+  const handleSelectProject = useCallback((project: ProjectItem) => {
+    window.history.pushState(null, '', `#project/${project.slug}`);
+    setRoute({ view: 'project', slug: project.slug });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSelectService = useCallback((service: ServiceItem) => {
+    window.history.pushState(null, '', `#service/${service.id}`);
+    setRoute({ view: 'service', id: service.id });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleOpenInquiry = useCallback((subject = '') => {
+    setInquirySubject(subject);
     setInquiryOpen(true);
   }, []);
 
-  const navigateHome = useCallback(
-    (sectionId?: string) => {
-      if (route.type !== 'home') {
-        window.history.pushState(null, '', '#home');
-        setRoute({ type: 'home' });
-        window.setTimeout(() => {
-          if (sectionId) {
-            scrollTo(`#${sectionId}`, { offset: -64 });
-          } else {
-            scrollTo(0, { immediate: true });
-          }
-        }, 420);
-      } else if (sectionId) {
-        scrollTo(`#${sectionId}`, { offset: -64 });
-      } else {
-        scrollTo(0);
-      }
-    },
-    [route.type, scrollTo, setRoute]
-  );
-
-  const navigateProject = useCallback(
-    (project: ProjectItem) => {
-      window.history.pushState(null, '', `#project/${project.id}`);
-      setRoute({ type: 'project', id: project.id });
-      window.setTimeout(() => {
-        scrollTo(0, { immediate: true });
-      }, 280);
-    },
-    [scrollTo, setRoute]
-  );
-
-  const navigateService = useCallback(
-    (service: ServiceItem) => {
-      window.history.pushState(null, '', `#service/${service.id}`);
-      setRoute({ type: 'service', id: service.id });
-      window.setTimeout(() => {
-        scrollTo(0, { immediate: true });
-      }, 280);
-    },
-    [scrollTo, setRoute]
-  );
-
-  const routeKey =
-    route.type === 'home'
-      ? 'home'
-      : route.type === 'project'
-        ? `project-${route.id}`
-        : `service-${route.id}`;
+  const handleActiveSceneChange = useCallback((scene: TourSceneDef) => {
+    setActiveSceneIndex(scene.index);
+  }, []);
 
   const activeProject =
-    route.type === 'project'
-      ? PROJECTS.find((p) => p.id === route.id) ?? PROJECTS[0]
+    route.view === 'project'
+      ? projects.find((p) => p.slug === route.slug) || projects[0]
       : null;
 
   const activeService =
-    route.type === 'service'
-      ? SERVICES.find((s) => s.id === route.id) ?? SERVICES[0]
+    route.view === 'service'
+      ? services.find((s) => s.id === route.id) || services[0]
       : null;
 
-  return (
-    <div className="relative min-h-screen bg-[#141311]">
-      <InteractiveCursor />
+  const routeKey =
+    route.view === 'home'
+      ? 'home'
+      : route.view === 'project'
+        ? `project-${route.slug}`
+        : `service-${route.id}`;
 
+  return (
+    <div className="min-h-screen bg-[#141311] text-[#FAF8F4] selection:bg-[#9E7B56] selection:text-[#FAF8F4]">
       <Header
-        isHome={route.type === 'home'}
-        onNavigateHome={navigateHome}
-        onOpenInquiry={() => openInquiry()}
+        isHome={route.view === 'home'}
+        activeSceneIndex={activeSceneIndex}
+        onJumpToScene={handleJumpToScene}
+        onOpenInquiry={() => handleOpenInquiry()}
       />
 
       <PageTransition routeKey={routeKey}>
-        {route.type === 'home' && (
-          <main>
-            <CinematicHero
-              onExploreSpace={() => scrollTo('#spatial-experience', { offset: -64 })}
-              onExploreProjects={() => scrollTo('#signature-showcase', { offset: 0 })}
-              introAlreadyPlayed={introPlayed}
-              onIntroComplete={onIntroComplete}
+        <main>
+          {route.view === 'home' && (
+            <CinematicTourEngine
+              projects={projects}
+              services={services}
+              transitionSlots={transitionSlots}
+              onSelectProject={handleSelectProject}
+              onSelectService={handleSelectService}
+              onOpenInquiry={handleOpenInquiry}
+              onActiveSceneChange={handleActiveSceneChange}
+              scrollToSceneRef={scrollToSceneRef}
             />
+          )}
 
-            <ArchitecturalScene3D />
-
-            <AboutStory onOpenInquiry={() => openInquiry('Studio Introduction Inquiry')} />
-
-            <PinnedProjectShowcase onSelectProject={navigateProject} />
-
-            <ProjectGallery onSelectProject={navigateProject} />
-
-            <InteractiveServices onSelectService={navigateService} />
-
-            <ProcessTimeline />
-          </main>
-        )}
-
-        {route.type === 'project' && activeProject && (
-          <main>
+          {route.view === 'project' && activeProject && (
             <ProjectDetailView
               project={activeProject}
-              onBack={() => navigateHome('projects')}
-              onSelectProject={navigateProject}
-              onOpenInquiry={openInquiry}
+              projects={projects}
+              onBack={() => handleJumpToScene(5)}
+              onSelectProject={handleSelectProject}
+              onOpenInquiry={handleOpenInquiry}
             />
-          </main>
-        )}
+          )}
 
-        {route.type === 'service' && activeService && (
-          <main>
+          {route.view === 'service' && activeService && (
             <ServiceDetailView
               service={activeService}
-              onBack={() => navigateHome('services')}
-              onSelectService={navigateService}
-              onSelectProject={navigateProject}
-              onOpenInquiry={openInquiry}
+              services={services}
+              projects={projects}
+              onBack={() => handleJumpToScene(6)}
+              onSelectService={handleSelectService}
+              onSelectProject={handleSelectProject}
+              onOpenInquiry={handleOpenInquiry}
             />
-          </main>
-        )}
+          )}
+        </main>
 
         <Footer
-          onNavigateHome={navigateHome}
-          onSelectService={navigateService}
-          onOpenInquiry={() => openInquiry()}
+          services={services}
+          onJumpToScene={handleJumpToScene}
+          onSelectService={handleSelectService}
+          onOpenInquiry={() => handleOpenInquiry()}
+          onOpenCMS={() => setCmsOpen(true)}
         />
       </PageTransition>
 
       <InquiryModal
         open={inquiryOpen}
         initialSubject={inquirySubject}
+        services={services}
         onClose={() => setInquiryOpen(false)}
+      />
+
+      <StudioCMSModal
+        open={cmsOpen}
+        onClose={() => setCmsOpen(false)}
+        projects={projects}
+        assets={assets}
+        transitionSlots={transitionSlots}
+        onRefreshData={refreshStudioData}
       />
     </div>
   );
-};
+}
 
 export default function App() {
-  const [route, setRoute] = useState<RouteView>(() => parseHashRoute());
-  const [introPlayed, setIntroPlayed] = useState(false);
-
-  useEffect(() => {
-    const onPopState = () => {
-      setRoute(parseHashRoute());
-    };
-    window.addEventListener('popstate', onPopState);
-    window.addEventListener('hashchange', onPopState);
-    return () => {
-      window.removeEventListener('popstate', onPopState);
-      window.removeEventListener('hashchange', onPopState);
-    };
-  }, []);
-
-  const routeKey =
-    route.type === 'home'
-      ? 'home'
-      : route.type === 'project'
-        ? `project-${route.id}`
-        : `service-${route.id}`;
-
   return (
-    <SmoothScroll activeRouteKey={routeKey}>
-      <StudioContent
-        route={route}
-        setRoute={setRoute}
-        introPlayed={introPlayed}
-        onIntroComplete={() => setIntroPlayed(true)}
-      />
-    </SmoothScroll>
+    <ErrorBoundary>
+      <LikahStudioShell />
+    </ErrorBoundary>
   );
 }

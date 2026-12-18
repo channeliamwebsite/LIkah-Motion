@@ -1,12 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react';
-import { PROJECTS, SERVICES, type ProjectItem, type ServiceItem } from '../data/studioData';
+import type { ProjectItem, ServiceItem } from '../data/studioData';
 import { AnimatedTypography } from './AnimatedTypography';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ServiceDetailViewProps {
   service: ServiceItem;
+  services: ServiceItem[];
+  projects: ProjectItem[];
   onBack: () => void;
   onSelectService: (service: ServiceItem) => void;
   onSelectProject: (project: ProjectItem) => void;
@@ -15,16 +17,18 @@ interface ServiceDetailViewProps {
 
 export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
   service,
+  services,
+  projects,
   onBack,
   onSelectService,
   onSelectProject,
   onOpenInquiry,
 }) => {
-  const relatedProjects = PROJECTS.filter((p) => service.relatedProjectIds.includes(p.id));
+  const relatedProjects = projects.filter((p) => service.relatedProjectIds.includes(p.id));
 
   return (
     <article className="w-full bg-[#F5F1EA] text-[#141311]">
-      {/* Cinematic Service Hero */}
+      {/* Authentic Architectural Discipline Hero */}
       <section className="relative w-full h-[76vh] min-h-[520px] bg-[#141311] text-[#FAF8F4] overflow-hidden flex flex-col justify-end">
         <motion.div
           initial={{ scale: 1.07 }}
@@ -35,7 +39,6 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
           <img
             src={service.image}
             alt={service.title}
-            referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#141311]/92 via-[#141311]/45 to-[#141311]/45" />
@@ -45,13 +48,13 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2.5 text-xs tracking-[0.18em] text-[#DDD6CB] hover:text-[#FAF8F4] mb-10 transition-colors"
+            className="cursor-pointer inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-[#DDD6CB] hover:text-[#FAF8F4] mb-10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-[#B59168]" />
-            <span>Back to All Disciplines</span>
+            <span>Back to Expertise Tour</span>
           </button>
 
-          <div className="flex items-center gap-3 text-xs tracking-[0.22em] text-[#B59168] mb-3">
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-[#B59168] mb-3">
             <span className="tabular-nums">Discipline {service.number}</span>
             <span aria-hidden="true">·</span>
             <span className="text-[#DDD6CB]">LIKAH Design Studio</span>
@@ -75,7 +78,9 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
       <section className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-20 lg:py-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14">
           <div className="lg:col-span-6">
-            <span className="text-xs tracking-[0.2em] text-[#6E6357]">Studio Philosophy</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-[#6E6357]">
+              Studio Philosophy
+            </span>
             <ScrollReveal className="mt-5">
               <p className="font-editorial text-3xl sm:text-4xl leading-[1.24] font-light text-[#141311]">
                 {service.philosophy}
@@ -83,7 +88,9 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
             </ScrollReveal>
 
             <div className="mt-10 pt-8 border-t border-[#141311]/12">
-              <span className="text-xs tracking-[0.2em] text-[#9E7B56]">Material &amp; Craft Focus</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-[#9E7B56]">
+                Material &amp; Craft Focus
+              </span>
               <p className="mt-3 text-base leading-relaxed text-[#524A41] font-light">
                 {service.craftFocus}
               </p>
@@ -93,7 +100,7 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenInquiry(`Service Consultation: ${service.title}`)}
-                className="inline-flex items-center gap-3 bg-[#141311] text-[#FAF8F4] px-7 py-3.5 text-xs tracking-[0.16em] hover:bg-[#9E7B56] transition-colors whitespace-nowrap"
+                className="cursor-pointer inline-flex items-center gap-3 bg-[#141311] text-[#FAF8F4] px-7 py-3.5 text-xs uppercase tracking-[0.16em] hover:bg-[#9E7B56] transition-colors whitespace-nowrap"
               >
                 <span>Schedule a {service.title} Consultation</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -103,7 +110,9 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
 
           <div className="lg:col-span-6 lg:pl-10">
             <div className="bg-[#FAF8F4] border border-[#141311]/12 p-8 sm:p-10">
-              <span className="text-xs tracking-[0.2em] text-[#9E7B56]">Scope &amp; Deliverables</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-[#9E7B56]">
+                Scope &amp; Deliverables
+              </span>
               <h2 className="font-editorial text-3xl font-light text-[#141311] mt-2">
                 What Our Studio Authors
               </h2>
@@ -122,18 +131,18 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
 
         {/* All Six Disciplines Quick Switcher */}
         <div className="mt-20 pt-10 border-t border-[#141311]/12">
-          <span className="text-xs tracking-[0.2em] text-[#6E6357] block mb-5">
+          <span className="text-xs uppercase tracking-[0.2em] text-[#6E6357] block mb-5">
             Explore Other Disciplines
           </span>
           <div className="flex flex-wrap gap-3">
-            {SERVICES.map((item) => {
+            {services.map((item) => {
               const active = item.id === service.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => onSelectService(item)}
-                  className={`px-4 py-2 text-xs tracking-[0.12em] transition-colors whitespace-nowrap ${
+                  className={`cursor-pointer px-4 py-2 text-xs tracking-[0.12em] transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-[#141311] text-[#FAF8F4]'
                       : 'border border-[#141311]/18 text-[#2D2924] hover:border-[#9E7B56] hover:text-[#9E7B56]'
@@ -147,13 +156,15 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
         </div>
       </section>
 
-      {/* Related Studio Environments */}
+      {/* Related Completed LIKAH Spaces */}
       {relatedProjects.length > 0 && (
         <section className="w-full bg-[#141311] text-[#FAF8F4] py-20 lg:py-28">
           <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
-            <span className="text-xs tracking-[0.2em] text-[#B59168]">Applied in Practice</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-[#B59168]">
+              Applied in Practice
+            </span>
             <h2 className="font-editorial text-4xl sm:text-5xl font-light mt-2 mb-12">
-              Selected {service.title} Environments
+              Selected {service.title} Works
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -161,7 +172,6 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
                 <article
                   key={rel.id}
                   onClick={() => onSelectProject(rel)}
-                  data-cursor="View Project"
                   className="group cursor-pointer"
                 >
                   <div className="aspect-[16/10] overflow-hidden bg-[#1E1C19]">
@@ -169,7 +179,6 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
                       src={rel.heroImage}
                       alt={rel.title}
                       loading="lazy"
-                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
                   </div>

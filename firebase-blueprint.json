@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "Completed authentic LIKAH Design Studio architectural or interior project.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "number": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 6
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 220
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Architecture", "Interiors", "Residential", "Landscape"]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "transitionVideoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "number", "title", "category", "location", "summary", "heroImageUrl", "published", "order", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Scene-mapped authentic LIKAH photograph and optional scroll-scrubbed transition video reference.",
+      "type": "object",
+      "properties": {
+        "sceneNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 10
+        },
+        "sceneTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "altText": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "transitionVideoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "transitionStatus": {
+          "type": "string",
+          "enum": ["ready", "pending-video"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sceneNumber", "sceneTitle", "projectName", "imageUrl", "sourceUrl", "width", "height", "altText", "transitionStatus", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Studio architectural or interior service discipline.",
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 6
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "shortDesc": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "philosophy": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "order": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["number", "title", "shortDesc", "philosophy", "imageUrl", "order", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Client consultation request submitted via Start a Project form (PII isolated to admins).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "discipline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "discipline", "status", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted admin role record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly readable LIKAH architectural projects; admin-only writes."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Publicly readable cinematic tour image/video asset manifest; admin-only writes."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Publicly readable studio service disciplines; admin-only writes."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Client project enquiries; public create with strict validation, admin-only read/update/delete for PII isolation."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin directory; read-only for self/admin, no client self-elevation."
+    }
+  }
+}
