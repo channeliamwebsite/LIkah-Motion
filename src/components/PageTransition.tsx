@@ -13,16 +13,14 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ routeKey, childr
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={routeKey}
-        initial={{ opacity: 0, y: 14 }}
+        initial={{ opacity: 0 }}
         animate={{
           opacity: 1,
-          y: 0,
-          transition: { duration: 0.6, delay: 0.14, ease: [0.16, 1, 0.3, 1] },
+          transition: { duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] },
         }}
         exit={{
           opacity: 0,
-          y: -12,
-          transition: { duration: 0.32, ease: [0.4, 0, 1, 1] },
+          transition: { duration: 0.25, ease: [0.4, 0, 1, 1] },
         }}
         className="relative min-h-screen bg-[#141311]"
       >

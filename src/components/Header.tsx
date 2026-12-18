@@ -1,29 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import { STUDIO_INFO } from '../data/studioData';
 
 interface HeaderProps {
   isHome: boolean;
-  activeSceneIndex: number;
-  onJumpToScene: (sceneIndex: number) => void;
+  onNavigateSection: (sectionId?: string) => void;
   onOpenInquiry: () => void;
 }
 
-const NAV_CHAPTERS = [
-  { label: 'Tour', sceneIndex: 0, range: [0, 1] },
-  { label: 'Living', sceneIndex: 2, range: [2, 4] },
-  { label: 'Projects', sceneIndex: 5, range: [5, 5] },
-  { label: 'Expertise', sceneIndex: 6, range: [6, 6] },
-  { label: 'Philosophy', sceneIndex: 7, range: [7, 8] },
+const NAV_LINKS = [
+  { label: '3D Studio', sectionId: 'experience-3d' },
+  { label: 'Projects', sectionId: 'projects' },
+  { label: 'AI Brief', sectionId: 'ai-discovery' },
+  { label: 'Expertise', sectionId: 'services' },
+  { label: 'Enquiry', sectionId: 'enquiry' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({
   isHome,
-  activeSceneIndex,
-  onJumpToScene,
+  onNavigateSection,
   onOpenInquiry,
 }) => {
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -35,9 +35,38 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const handleJump = (sceneIndex: number) => {
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection('');
+      return;
+    }
+
+    const ids = NAV_LINKS.map((l) => l.sectionId);
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-28% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  const handleNavClick = (sectionId?: string) => {
     setMobileMenuOpen(false);
-    onJumpToScene(sceneIndex);
+    onNavigateSection(sectionId);
   };
 
   return (
@@ -48,35 +77,32 @@ export const Header: React.FC<HeaderProps> = ({
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           scrolled || !isHome
-            ? 'bg-[#141311]/90 backdrop-blur-md border-b border-[#FAF8F4]/10 py-3.5'
-            : 'bg-gradient-to-b from-[#141311]/70 to-transparent py-5'
+            ? 'bg-[#141311]/92 backdrop-blur-md border-b border-[#FAF8F4]/10 py-3.5'
+            : 'bg-gradient-to-b from-[#141311]/75 to-transparent py-5'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => handleJump(0)}
+            onClick={() => handleNavClick(undefined)}
             className="cursor-pointer font-editorial text-2xl sm:text-[1.7rem] tracking-[0.26em] font-light text-[#FAF8F4] hover:text-[#B59168] transition-colors whitespace-nowrap shrink-0"
           >
             LIKAH
           </button>
 
-          {/* Zone 2: 5 Single-Line Scene Chapter Links */}
+          {/* Zone 2: 5 Single-Line Editorial Navigation Links */}
           <nav
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-8 text-[12px] uppercase tracking-[0.16em] text-[#DDD6CB]"
           >
-            {NAV_CHAPTERS.map((item) => {
-              const isActive =
-                isHome &&
-                activeSceneIndex >= item.range[0] &&
-                activeSceneIndex <= item.range[1];
+            {NAV_LINKS.map((item) => {
+              const isActive = isHome && activeSection === item.sectionId;
               return (
                 <button
-                  key={item.label}
+                  key={item.sectionId}
                   type="button"
-                  onClick={() => handleJump(item.sceneIndex)}
+                  onClick={() => handleNavClick(item.sectionId)}
                   className={`cursor-pointer relative py-1 transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-px after:bg-[#B59168] after:origin-left after:transition-transform after:duration-250 ${
                     isActive
                       ? 'text-[#FAF8F4] after:scale-x-100'
@@ -122,11 +148,11 @@ export const Header: React.FC<HeaderProps> = ({
             className="fixed inset-0 z-40 bg-[#141311] text-[#FAF8F4] pt-28 px-8 pb-10 flex flex-col justify-between md:hidden"
           >
             <nav className="flex flex-col gap-6">
-              {NAV_CHAPTERS.map((item, idx) => (
+              {NAV_LINKS.map((item, idx) => (
                 <button
-                  key={item.label}
+                  key={item.sectionId}
                   type="button"
-                  onClick={() => handleJump(item.sceneIndex)}
+                  onClick={() => handleNavClick(item.sectionId)}
                   className="cursor-pointer text-left flex items-baseline gap-4 border-b border-[#FAF8F4]/12 pb-4"
                 >
                   <span className="font-editorial text-xl text-[#9E7B56] tabular-nums">
@@ -141,7 +167,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div className="text-xs text-[#C7BEB1] space-y-1.5">
               <p>Mulanthuruthy, Ernakulam · Kerala</p>
-              <p>+91 88487 31477 · +91 97443 75229</p>
+              <p>{STUDIO_INFO.phones.join(' · ')}</p>
             </div>
           </motion.div>
         )}

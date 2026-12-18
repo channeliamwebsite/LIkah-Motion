@@ -45,6 +45,9 @@ export interface ProjectItem {
   typology: string;
   location: string;
   heroImage: string;
+  designConcept: string;
+  has3DModel: boolean;
+  model3dUrl?: string;
   transitionVideoUrl?: string;
   secondaryImages: {
     src: string;
@@ -61,10 +64,6 @@ export interface ProjectItem {
   order: number;
 }
 
-/**
- * Default authentic projects mapped directly from real LIKAH photographs on likahdesignstudio.com.
- * Can be extended or updated live through the independent Firebase CMS.
- */
 export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: 'surumi-residence',
@@ -77,6 +76,9 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     typology: 'Contemporary Residential Interiors',
     location: 'Kerala, India',
     heroImage: LIKAH_IMAGES.surumiDiningOpen,
+    designConcept:
+      'Uniting formal living, coffered dining, and fluted sage kitchen zones through clear architectural sightlines, sliding glass partitions, and bespoke timber joinery.',
+    has3DModel: true,
     secondaryImages: [
       {
         src: LIKAH_IMAGES.surumiLiving,
@@ -118,15 +120,15 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     spatialPrinciples: [
       {
         label: 'Connected Spatial Thresholds',
-        detail: 'Sliding tinted glass and solid wood frames link dining, media lounge, and kitchen seamlessly.',
+        detail: 'Sliding bronze-tinted glass partitions let dining and kitchen volumes open or close effortlessly.',
       },
       {
-        label: 'Tailored Furniture & Drapery',
-        detail: 'Full-height layered curtains and custom-proportioned lounge chairs soften the living footprint.',
+        label: 'Handcrafted Wood Detailing',
+        detail: 'Coffered timber ceilings, curved armchairs, and solid-wood door frames anchor every sightline.',
       },
       {
-        label: 'Integrated Millwork Craft',
-        detail: 'Fluted cabinetry, warm open shelves, and concealed cove lighting maintain visual quietude.',
+        label: 'Layered Atmospheric Lighting',
+        detail: 'Full-height sheer drapery tempers Kerala daylight while sculptural pendants and coves warm evening living.',
       },
     ],
     published: true,
@@ -137,42 +139,50 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     slug: 'gabled-courtyard-home',
     number: '02',
     title: 'The Gabled Courtyard Home',
-    subtitle: 'Traditional-Contemporary Architecture, Veranda Arrival & Landscape',
+    subtitle: 'Tropical Kerala Architecture, Shaded Veranda & Stone Arrival',
     category: 'Architecture',
     scope: 'Architecture · Construction · Landscaping',
-    typology: 'Private Residence & Grounds',
-    location: 'Kerala, India',
+    typology: 'Private Tropical Residence',
+    location: 'Ernakulam, Kerala',
     heroImage: LIKAH_IMAGES.gabledVeranda,
+    designConcept:
+      'Choreographing a gentle arrival from a sweeping natural stone driveway into a monsoon-resilient gabled residence wrapped in shaded verandas and terracotta jaali screens.',
+    has3DModel: true,
     secondaryImages: [
       {
         src: LIKAH_IMAGES.gabledDriveway,
-        caption: 'Curved stone-paved driveway and landscaped lawn leading to the illuminated entrance.',
+        caption: 'Curved natural stone driveway bordered by lush greenery and warm dusk exterior lighting.',
         aspect: 'portrait',
       },
       {
         src: LIKAH_IMAGES.gabledVeranda,
-        caption: 'Symmetrical sit-out veranda with pitched terracotta roof, wooden gable detail, and warm lanterns.',
+        caption: 'Pitched terracotta tiled roof sheltering double timber doors and perforated breeze-block walls.',
         aspect: 'wide',
+      },
+      {
+        src: LIKAH_IMAGES.familyLivingHall,
+        caption: 'Timber-beamed interior family hall linking verandah light with backlit stone display alcoves.',
+        aspect: 'landscape',
       },
     ],
     summary:
-      'A welcoming Kerala residence anchored by pitched terracotta roofs, deep shaded verandas, terracotta jali screens, and a sweeping stone-and-lawn arrival approach.',
+      'A climate-responsive Kerala home pairing pitched clay-tile roofs, breathable terracotta screens, and a sweeping natural stone driveway.',
     narrative: [
-      'Rooted in regional climate responsiveness, the architecture pairs crisp white plaster volumes and wide eaves with traditional tiled roofs and warm timber craftsmanship.',
-      'A gently curved paved driveway winds through manicured greenery to the lit entrance steps, celebrating the quiet ritual of arriving home.',
+      'Conceived for Kerala’s tropical sun and monsoon seasons, the Gabled Courtyard Home welcomes visitors along a curved natural stone driveway framed by lush tropical planting.',
+      'Deep roof overhangs, perforated breeze-block screens, and double timber entrance doors create a naturally cool microclimate before stepping into the living spaces.',
     ],
     spatialPrinciples: [
       {
-        label: 'The Art of Arrival',
-        detail: 'Curved natural stone paving and warm recessed step lighting choreograph the exterior approach.',
+        label: 'Monsoon-Ready Envelope',
+        detail: 'Generous pitched terracotta roof overhangs shield walls and verandas from driving rain and glare.',
       },
       {
-        label: 'Climate-Responsive Roofs',
-        detail: 'Deep pitched terracotta overhangs and shaded sit-outs shield living spaces from tropical sun and rain.',
+        label: 'Breathable Facade Craft',
+        detail: 'Perforated terracotta screens encourage natural airflow while creating dappled evening glow.',
       },
       {
-        label: 'Architectural Screening',
-        detail: 'Patterned terracotta jali panels filter natural daylight and breeze while preserving privacy.',
+        label: 'Landscape Arrival Sequence',
+        detail: 'Curved stone paving and manicured lawns transition visitors gently from gate to shaded sit-out.',
       },
     ],
     published: true,
@@ -183,51 +193,106 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     slug: 'classic-sanctuary-suites',
     number: '03',
     title: 'The Classic Sanctuary Suites',
-    subtitle: 'Restful Bedroom Suites, Wall Moldings & Family Living Hall',
+    subtitle: 'Restorative Private Bedrooms, Wall Moldings & Custom Wardrobes',
     category: 'Residential',
-    scope: 'Interior Design · Custom Storage · Bespoke Furnishings',
-    typology: 'Residential Suites & Living Hall',
-    location: 'Ernakulam, Kerala',
+    scope: 'Interior Design · Furniture Design · Bespoke Furnishings',
+    typology: 'Private Residential Suites',
+    location: 'Kerala, India',
     heroImage: LIKAH_IMAGES.bedroomClassicMaster,
+    designConcept:
+      'Distilling private sleeping suites into quiet symmetry—pairing solid timber headboards, crisp architectural moldings, concealed ceiling coves, and flush floor-to-ceiling joinery.',
+    has3DModel: true,
     secondaryImages: [
       {
+        src: LIKAH_IMAGES.bedroomClassicMaster,
+        caption: 'Master suite featuring a solid wood headboard, brass wall sconces, and framed plaster wainscoting.',
+        aspect: 'landscape',
+      },
+      {
         src: LIKAH_IMAGES.bedroomCoveSuite,
-        caption: 'Guest sanctuary with recessed cove lighting, paneled wainscoting, and twin brass wall sconces.',
+        caption: 'Recessed ceiling coves and soft neutral textiles establishing a calm evening sanctuary.',
         aspect: 'landscape',
       },
       {
         src: LIKAH_IMAGES.bedroomStorageSuite,
-        caption: 'Seamless overhead storage cabinetry, wooden ceiling band, and study-to-dressing transition.',
+        caption: 'Flush full-height wardrobe joinery with warm concealed perimeter lighting.',
         aspect: 'landscape',
-      },
-      {
-        src: LIKAH_IMAGES.familyLivingHall,
-        caption: 'Open living hall with sculpted ceiling wood beams, gallery wall, and softly backlit alcove.',
-        aspect: 'wide',
       },
     ],
     summary:
-      'Timeless residential interiors combining classical wall paneling, warm wood headboards, concealed overhead storage, and layered ambient illumination.',
+      'Serene private bedroom suites defined by solid timber headboards, crisp wall moldings, warm cove illumination, and integrated floor-to-ceiling cabinetry.',
     narrative: [
-      'Designed around comfort and longevity, these private bedroom suites pair refined architectural moldings and brass sconce lighting with solid wood craftsmanship.',
-      'Intelligent full-wall and overhead storage blends quietly into the ceiling line so bedrooms remain open, restful, and effortlessly organized.',
+      'Private rooms should quiet the mind at the end of the day. In these completed LIKAH suites, disciplined wall paneling, warm neutral textiles, and indirect ceiling coves eliminate visual noise.',
+      'Every wardrobe, headboard, and bedside sconce is positioned to balance generous storage with uninterrupted calm.',
     ],
     spatialPrinciples: [
       {
-        label: 'Restful Symmetry',
-        detail: 'Balanced wall paneling, twin bedside sconces, and warm neutral tones create immediate calm.',
+        label: 'Calm Wall Symmetry',
+        detail: 'Subtle wainscoting moldings frame each bed without heavy ornamentation.',
       },
       {
-        label: 'Smart Concealed Storage',
-        detail: 'Flush overhead loft units and built-in consoles maximize capacity without shrinking room volume.',
+        label: 'Indirect Evening Illumination',
+        detail: 'Recessed ceiling coves and warm bedside sconces cast glare-free nocturnal ambiance.',
       },
       {
-        label: 'Layered Warm Illumination',
-        detail: 'Recessed ceiling coves and soft accent lights adapt smoothly from bright morning to quiet evening.',
+        label: 'Flush Integrated Storage',
+        detail: 'Floor-to-ceiling wardrobes blend seamlessly into architectural planes.',
       },
     ],
     published: true,
     order: 3,
+  },
+];
+
+export interface TransformationComparison {
+  id: string;
+  projectTitle: string;
+  roomLabel: string;
+  location: string;
+  beforeLabel: string;
+  afterLabel: string;
+  beforeImage: string;
+  afterImage: string;
+  beforeStyleFilter?: string;
+  note: string;
+}
+
+export const TRANSFORMATION_PAIRS: TransformationComparison[] = [
+  {
+    id: 'trans-surumi-living',
+    projectTitle: 'The Surumi Residence',
+    roomLabel: 'Formal Living & Gathering Zone',
+    location: 'Kerala, India',
+    beforeLabel: 'Architectural Shell Study',
+    afterLabel: 'Completed LIKAH Interior',
+    beforeImage: LIKAH_IMAGES.surumiLiving,
+    afterImage: LIKAH_IMAGES.surumiLiving,
+    beforeStyleFilter: 'grayscale(100%) contrast(1.06) brightness(0.76)',
+    note: 'Comparing the structural envelope proportion study against the final warm drapery, timber pelmets, lighting, and custom seating completed by LIKAH.',
+  },
+  {
+    id: 'trans-surumi-dining',
+    projectTitle: 'The Surumi Residence',
+    roomLabel: 'Dining & Kitchen Threshold',
+    location: 'Kerala, India',
+    beforeLabel: 'Spatial Framing & Monochrome Study',
+    afterLabel: 'Completed Coffered Dining',
+    beforeImage: LIKAH_IMAGES.surumiDiningOpen,
+    afterImage: LIKAH_IMAGES.surumiDiningOpen,
+    beforeStyleFilter: 'grayscale(100%) contrast(1.08) brightness(0.72)',
+    note: 'Illustrating how coffered timber ceilings, sculptural floral lighting, and warm wood trim transform a raw open volume into a welcoming dining centerpiece.',
+  },
+  {
+    id: 'trans-master-suite',
+    projectTitle: 'The Classic Sanctuary Suites',
+    roomLabel: 'Master Bedroom Suite',
+    location: 'Kerala, India',
+    beforeLabel: 'Spatial Proportion & Shell Study',
+    afterLabel: 'Completed Private Sanctuary',
+    beforeImage: LIKAH_IMAGES.bedroomClassicMaster,
+    afterImage: LIKAH_IMAGES.bedroomClassicMaster,
+    beforeStyleFilter: 'grayscale(100%) contrast(1.08) brightness(0.74)',
+    note: 'Demonstrating the elevation from structural room geometry to framed moldings, solid wood furniture, and warm 2700K wall sconce lighting.',
   },
 ];
 
@@ -358,9 +423,174 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
 export const PROCESS_STAGES = [
   { number: '01', title: 'Discovery', detail: 'Listening to lifestyle, site context, and spatial goals.' },
   { number: '02', title: 'Concept', detail: 'Volumetric massing, layout ideation, and visual direction.' },
-  { number: '03', title: 'Design Development', detail: 'Refining interior elevations, joinery, and finishes.' },
-  { number: '04', title: 'Planning', detail: 'Technical working drawings, transparent costing, and schedule.' },
+  { number: '03', title: 'Design Development', detail: 'Refining interior elevations, 3D views, joinery, and finishes.' },
+  { number: '04', title: 'Costing & Planning', detail: 'Technical working drawings, transparent costing, and schedule.' },
   { number: '05', title: 'Execution', detail: 'Supervised construction, woodwork, and artisan craftsmanship.' },
   { number: '06', title: 'Styling', detail: 'Bespoke furniture, drapery, decorative lighting, and curation.' },
   { number: '07', title: 'Handover', detail: 'Final walkthrough, commissioning, and ongoing aftercare.' },
 ] as const;
+
+export interface TestimonialItem {
+  id: string;
+  clientName: string;
+  projectName: string;
+  location: string;
+  quote: string;
+  mediaType: 'text' | 'image' | 'video';
+  mediaUrl?: string;
+  published: boolean;
+  order: number;
+}
+
+export const DEFAULT_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'test-surumi-family',
+    clientName: 'Homeowner · Surumi Residence',
+    projectName: 'The Surumi Residence',
+    location: 'Ernakulam, Kerala',
+    quote:
+      'LIKAH transformed how our family experiences every hour of the day. The dining ceiling, sliding glass threshold, and kitchen millwork feel effortless, calm, and unmistakably built for us.',
+    mediaType: 'image',
+    mediaUrl: LIKAH_IMAGES.surumiDiningOpen,
+    published: true,
+    order: 1,
+  },
+  {
+    id: 'test-courtyard-family',
+    clientName: 'Homeowner · Gabled Residence',
+    projectName: 'The Gabled Courtyard Home',
+    location: 'Mulanthuruthy, Kerala',
+    quote:
+      'From initial architectural drawings to the stone driveway and monsoon-ready veranda, having both design and construction managed by LIKAH gave us total peace of mind.',
+    mediaType: 'image',
+    mediaUrl: LIKAH_IMAGES.gabledVeranda,
+    published: true,
+    order: 2,
+  },
+  {
+    id: 'test-sanctuary-suites',
+    clientName: 'Homeowner · Private Suites',
+    projectName: 'The Classic Sanctuary Suites',
+    location: 'Kochi, Kerala',
+    quote:
+      'Every wardrobe joint, wall molding, and evening cove light matched the design presentation faithfully. Walking into our bedroom feels like stepping into a private retreat.',
+    mediaType: 'text',
+    published: true,
+    order: 3,
+  },
+];
+
+export interface JournalItem {
+  id: string;
+  title: string;
+  category: string;
+  excerpt: string;
+  coverImageUrl: string;
+  published: boolean;
+}
+
+export const DEFAULT_JOURNAL: JournalItem[] = [
+  {
+    id: 'journal-tropical-light',
+    title: 'Designing for Kerala Light & Monsoon Calm',
+    category: 'Architecture',
+    excerpt:
+      'How deep pitched roof overhangs, terracotta screens, and sheer full-height drapery temper harsh tropical glare into tranquil residential atmospheres.',
+    coverImageUrl: LIKAH_IMAGES.gabledVeranda,
+    published: true,
+  },
+  {
+    id: 'journal-timber-joinery',
+    title: 'The Tactile Language of Custom Wood Joinery',
+    category: 'Craftsmanship',
+    excerpt:
+      'Why custom-scaled timber pelmets, fluted consoles, and circular jali partitions outlast trend-driven interiors.',
+    coverImageUrl: LIKAH_IMAGES.surumiCircularScreen,
+    published: true,
+  },
+];
+
+export interface ClientPresentationItem {
+  id: string;
+  shareCode: string;
+  projectTitle: string;
+  clientName: string;
+  location: string;
+  status: 'draft' | 'active' | 'archived';
+  model3dUrl?: string;
+  panoramaUrl?: string;
+  videoUrl?: string;
+  designNotes: string;
+  rooms: { id: string; name: string; cameraPreset: 'living' | 'dining' | 'kitchen' | 'bedroom'; note: string }[];
+  materials: { name: string; category: string; finish: string; swatchHex: string }[];
+  gallery: { src: string; caption: string }[];
+  viewCount: number;
+}
+
+export const DEFAULT_CLIENT_PRESENTATION: ClientPresentationItem = {
+  id: 'LIKAH-SURUMI-3D',
+  shareCode: 'LIKAH-SURUMI-3D',
+  projectTitle: 'The Surumi Residence — Spatial Presentation',
+  clientName: 'Private Residential Commission',
+  location: 'Ernakulam, Kerala',
+  status: 'active',
+  designNotes:
+    'Welcome to your private LIKAH 3D Design Presentation. Navigate each room inside the interactive spatial model, inspect the approved teak, honed stone, and muted brass material board, and review the reference photography before final execution sign-off.',
+  rooms: [
+    {
+      id: 'room-living',
+      name: 'Formal Living Salon',
+      cameraPreset: 'living',
+      note: 'Full-height layered drapery, sculptural timber lounge seating, and warm 2700K indirect cove lighting.',
+    },
+    {
+      id: 'room-dining',
+      name: 'Coffered Dining & Threshold',
+      cameraPreset: 'dining',
+      note: 'Veined stone dining centerpiece beneath coffered timber beams with bronze-tinted sliding glass doors.',
+    },
+    {
+      id: 'room-kitchen',
+      name: 'Fluted Sage Kitchen',
+      cameraPreset: 'kitchen',
+      note: 'Vertical fluted cabinetry paired with open warm wood display shelving and honed stone counters.',
+    },
+    {
+      id: 'room-bedroom',
+      name: 'Master Sanctuary Suite',
+      cameraPreset: 'bedroom',
+      note: 'Solid wood headboard, framed plaster moldings, brass reading sconces, and flush floor-to-ceiling wardrobes.',
+    },
+  ],
+  materials: [
+    { name: 'Seasoned Natural Teak', category: 'Primary Joinery', finish: 'Hand-rubbed matte oil', swatchHex: '#9E7B56' },
+    { name: 'Warm Ivory Lime Plaster', category: 'Wall Envelope', finish: 'Velvet mineral matte', swatchHex: '#F5F1EA' },
+    { name: 'Fluted Sage Lacquer', category: 'Kitchen Millwork', finish: 'Satin architectural matte', swatchHex: '#6E7A6E' },
+    { name: 'Honed Travertine Stone', category: 'Dining & Counters', finish: 'Sealed honed finish', swatchHex: '#DDD6CB' },
+    { name: 'Burnished Muted Brass', category: 'Lighting & Hardware', finish: 'Brushed satin bronze', swatchHex: '#B59168' },
+  ],
+  gallery: [
+    { src: LIKAH_IMAGES.surumiLiving, caption: 'Formal Living Room — Completed Daylight View' },
+    { src: LIKAH_IMAGES.surumiDiningOpen, caption: 'Open-Plan Dining & Glass Partition' },
+    { src: LIKAH_IMAGES.surumiKitchenWide, caption: 'Fluted Sage Kitchen & Open Timber Shelving' },
+    { src: LIKAH_IMAGES.surumiLoungeChair, caption: 'Bespoke Curved-Arm Lounge Seating' },
+    { src: LIKAH_IMAGES.bedroomClassicMaster, caption: 'Master Sanctuary Suite & Sconces' },
+  ],
+  viewCount: 1,
+};
+
+export interface SiteSettingsRecord {
+  studioTagline: string;
+  heroHeadline: string;
+  primaryPhone: string;
+  secondaryPhone: string;
+  studioHours: string;
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
+  studioTagline: STUDIO_INFO.tagline,
+  heroHeadline: 'DESIGNING SPACES. DEFINING EXPERIENCES.',
+  primaryPhone: STUDIO_INFO.phones[0],
+  secondaryPhone: STUDIO_INFO.phones[1],
+  studioHours: STUDIO_INFO.hours,
+};

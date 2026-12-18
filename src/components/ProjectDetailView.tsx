@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, Maximize2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Box, Maximize2, X } from 'lucide-react';
 import type { ProjectItem } from '../data/studioData';
 import { AnimatedTypography } from './AnimatedTypography';
 import { ParallaxImage } from './ParallaxImage';
 import { ScrollReveal } from './ScrollReveal';
+import { ArchitecturalViewer3D, type RoomKey } from './three/ArchitecturalViewer3D';
 
 interface ProjectDetailViewProps {
   project: ProjectItem;
@@ -12,6 +13,13 @@ interface ProjectDetailViewProps {
   onBack: () => void;
   onSelectProject: (project: ProjectItem) => void;
   onOpenInquiry: (subject?: string) => void;
+}
+
+function getDefaultRoomForProject(slug: string): RoomKey {
+  if (slug.includes('dining')) return 'dining';
+  if (slug.includes('kitchen')) return 'kitchen';
+  if (slug.includes('sanctuary') || slug.includes('suite')) return 'bedroom';
+  return 'living';
 }
 
 export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
@@ -60,7 +68,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             className="cursor-pointer inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.18em] text-[#DDD6CB] hover:text-[#FAF8F4] mb-10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-[#B59168]" />
-            <span>Return to Cinematic Tour</span>
+            <span>Return to Featured Projects</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-[#B59168] mb-4">
@@ -116,6 +124,16 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
               </span>
               <span className="mt-1 block text-sm text-[#141311]">{project.category}</span>
             </div>
+            {project.designConcept && (
+              <div className="pt-4 border-t border-[#141311]/10">
+                <span className="block text-[11px] uppercase tracking-[0.18em] text-[#8B7F71]">
+                  Design Concept
+                </span>
+                <span className="mt-1 block text-sm text-[#524A41] leading-relaxed">
+                  {project.designConcept}
+                </span>
+              </div>
+            )}
 
             <div className="pt-6">
               <button
@@ -162,8 +180,39 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
         </div>
       </section>
 
-      {/* 3. Authentic Architectural Photography Monograph Gallery */}
-      <section className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 pb-24 space-y-12">
+      {/* 3. Optional Interactive 3D Spatial Study (when enabled on project) */}
+      {project.has3DModel && (
+        <section className="w-full bg-[#141311] text-[#FAF8F4] py-20 lg:py-24 border-y border-[#FAF8F4]/10">
+          <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div>
+                <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#B59168]">
+                  <Box className="w-3.5 h-3.5" />
+                  <span>Interactive 3D Spatial Walkthrough</span>
+                </span>
+                <h2 className="font-editorial text-3xl sm:text-5xl font-light mt-2">
+                  Explore Proportions &amp; Materials in 3D
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-[#C7BEB1] max-w-md font-light">
+                {project.model3dUrl
+                  ? 'Inspecting the project GLB architectural model uploaded via LIKAH Admin CMS.'
+                  : 'Inspect an architectural sample suite aligned to this residence palette, or preview a custom .GLB model.'}
+              </p>
+            </div>
+
+            <ArchitecturalViewer3D
+              initialRoom={getDefaultRoomForProject(project.slug)}
+              externalGlbUrl={project.model3dUrl || undefined}
+              heightClass="h-[62vh] min-h-[460px] max-h-[680px]"
+              showUploadTester
+            />
+          </div>
+        </section>
+      )}
+
+      {/* 4. Authentic Architectural Photography Monograph Gallery */}
+      <section className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 py-20 lg:py-24 space-y-12">
         {project.secondaryImages.map((img, idx) => (
           <div
             key={idx}
@@ -197,7 +246,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
         ))}
       </section>
 
-      {/* 4. Related Authentic LIKAH Residences */}
+      {/* 5. Related Authentic LIKAH Residences */}
       {relatedProjects.length > 0 && (
         <section className="w-full bg-[#141311] text-[#FAF8F4] py-20 lg:py-28">
           <div className="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16">
@@ -215,7 +264,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 onClick={onBack}
                 className="cursor-pointer text-xs uppercase tracking-[0.16em] text-[#DDD6CB] hover:text-[#FAF8F4] border-b border-[#FAF8F4]/30 pb-1 whitespace-nowrap"
               >
-                Return to Tour
+                All Featured Projects
               </button>
             </div>
 

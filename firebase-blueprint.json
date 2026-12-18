@@ -2,244 +2,177 @@
   "entities": {
     "Project": {
       "title": "Project",
-      "description": "Completed authentic LIKAH Design Studio architectural or interior project.",
+      "description": "Authentic LIKAH architectural or interior design project with optional 3D model and video walkthrough.",
       "type": "object",
       "properties": {
-        "slug": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 100,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "number": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 6
-        },
-        "title": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 140
-        },
-        "subtitle": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 220
-        },
-        "category": {
-          "type": "string",
-          "enum": ["Architecture", "Interiors", "Residential", "Landscape"]
-        },
-        "location": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120
-        },
-        "scope": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 200
-        },
-        "summary": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 1200
-        },
-        "heroImageUrl": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 600
-        },
-        "transitionVideoUrl": {
-          "type": "string",
-          "maxLength": 600
-        },
-        "published": {
-          "type": "boolean"
-        },
-        "order": {
-          "type": "number"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "slug": { "type": "string" },
+        "number": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["Architecture", "Interiors", "Residential", "Landscape"] },
+        "location": { "type": "string" },
+        "scope": { "type": "string" },
+        "summary": { "type": "string" },
+        "designConcept": { "type": "string" },
+        "heroImageUrl": { "type": "string" },
+        "model3dUrl": { "type": "string" },
+        "transitionVideoUrl": { "type": "string" },
+        "published": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["slug", "number", "title", "category", "location", "summary", "heroImageUrl", "published", "order", "updatedAt"]
     },
     "MediaAsset": {
       "title": "MediaAsset",
-      "description": "Scene-mapped authentic LIKAH photograph and optional scroll-scrubbed transition video reference.",
+      "description": "Authentic LIKAH photography, 3D model, or walkthrough video catalog asset.",
       "type": "object",
       "properties": {
-        "sceneNumber": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 10
-        },
-        "sceneTitle": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120
-        },
-        "projectName": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 140
-        },
-        "imageUrl": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 600
-        },
-        "sourceUrl": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 600
-        },
-        "width": {
-          "type": "number"
-        },
-        "height": {
-          "type": "number"
-        },
-        "altText": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 300
-        },
-        "transitionVideoUrl": {
-          "type": "string",
-          "maxLength": 600
-        },
-        "transitionStatus": {
-          "type": "string",
-          "enum": ["ready", "pending-video"]
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "sceneNumber": { "type": "string" },
+        "sceneTitle": { "type": "string" },
+        "projectName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "altText": { "type": "string" },
+        "transitionVideoUrl": { "type": "string" },
+        "transitionStatus": { "type": "string", "enum": ["ready", "pending-video"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["sceneNumber", "sceneTitle", "projectName", "imageUrl", "sourceUrl", "width", "height", "altText", "transitionStatus", "updatedAt"]
     },
     "Service": {
       "title": "Service",
-      "description": "Studio architectural or interior service discipline.",
+      "description": "Core LIKAH multidisciplinary architectural service.",
       "type": "object",
       "properties": {
-        "number": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 6
-        },
-        "title": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 100
-        },
-        "shortDesc": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 400
-        },
-        "philosophy": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 1200
-        },
-        "imageUrl": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 600
-        },
-        "order": {
-          "type": "number"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "number": { "type": "string" },
+        "title": { "type": "string" },
+        "shortDesc": { "type": "string" },
+        "philosophy": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["number", "title", "shortDesc", "philosophy", "imageUrl", "order", "updatedAt"]
     },
     "Enquiry": {
       "title": "Enquiry",
-      "description": "Client consultation request submitted via Start a Project form (PII isolated to admins).",
+      "description": "Qualified multi-step client consultation enquiry (strictly PII-protected; admin read only).",
       "type": "object",
       "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 120
-        },
-        "email": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 180,
-          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
-        },
-        "phone": {
-          "type": "string",
-          "maxLength": 40
-        },
-        "discipline": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 100
-        },
-        "message": {
-          "type": "string",
-          "maxLength": 2000
-        },
-        "status": {
-          "type": "string",
-          "enum": ["new", "reviewed", "archived"]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "propertyType": { "type": "string" },
+        "discipline": { "type": "string" },
+        "budget": { "type": "string" },
+        "preferredStyle": { "type": "string" },
+        "message": { "type": "string" },
+        "leadCategory": { "type": "string" },
+        "attachmentNames": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "email", "discipline", "status", "createdAt"]
     },
-    "Admin": {
-      "title": "Admin",
-      "description": "Trusted admin role record keyed by Firebase Auth UID.",
+    "AIDesignRequest": {
+      "title": "AIDesignRequest",
+      "description": "Customer AI design discovery submission and preliminary design brief.",
       "type": "object",
       "properties": {
-        "email": {
-          "type": "string",
-          "maxLength": 180
-        },
-        "role": {
-          "type": "string",
-          "enum": ["admin"]
-        }
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "propertyType": { "type": "string" },
+        "roomType": { "type": "string" },
+        "preferredStyle": { "type": "string" },
+        "colorPreference": { "type": "string" },
+        "budget": { "type": "string" },
+        "briefSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["new", "reviewed", "converted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["email", "role"]
+      "required": ["propertyType", "roomType", "preferredStyle", "briefSummary", "status", "createdAt"]
+    },
+    "ClientPresentation": {
+      "title": "ClientPresentation",
+      "description": "Private shareable 3D and media client presentation managed by LIKAH administrators.",
+      "type": "object",
+      "properties": {
+        "shareCode": { "type": "string" },
+        "projectTitle": { "type": "string" },
+        "clientName": { "type": "string" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "active", "archived"] },
+        "model3dUrl": { "type": "string" },
+        "panoramaUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "designNotes": { "type": "string" },
+        "roomsJson": { "type": "string" },
+        "materialsJson": { "type": "string" },
+        "galleryJson": { "type": "string" },
+        "viewCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shareCode", "projectTitle", "clientName", "location", "status", "designNotes", "viewCount", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified client testimonial in text, image, or video format.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string" },
+        "projectName": { "type": "string" },
+        "location": { "type": "string" },
+        "quote": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["text", "image", "video"] },
+        "mediaUrl": { "type": "string" },
+        "published": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "projectName", "quote", "mediaType", "published", "order", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Studio architectural essay or project chronicle.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "coverImageUrl": { "type": "string" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "excerpt", "published", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable website studio contact and announcement settings.",
+      "type": "object",
+      "properties": {
+        "studioTagline": { "type": "string" },
+        "heroHeadline": { "type": "string" },
+        "primaryPhone": { "type": "string" },
+        "secondaryPhone": { "type": "string" },
+        "studioHours": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studioTagline", "heroHeadline", "primaryPhone", "studioHours", "updatedAt"]
     }
   },
   "firestore": {
-    "/projects/{projectId}": {
-      "schema": { "$ref": "#/entities/Project" },
-      "description": "Publicly readable LIKAH architectural projects; admin-only writes."
-    },
-    "/mediaAssets/{assetId}": {
-      "schema": { "$ref": "#/entities/MediaAsset" },
-      "description": "Publicly readable cinematic tour image/video asset manifest; admin-only writes."
-    },
-    "/services/{serviceId}": {
-      "schema": { "$ref": "#/entities/Service" },
-      "description": "Publicly readable studio service disciplines; admin-only writes."
-    },
-    "/enquiries/{enquiryId}": {
-      "schema": { "$ref": "#/entities/Enquiry" },
-      "description": "Client project enquiries; public create with strict validation, admin-only read/update/delete for PII isolation."
-    },
-    "/admins/{adminId}": {
-      "schema": { "$ref": "#/entities/Admin" },
-      "description": "Admin directory; read-only for self/admin, no client self-elevation."
-    }
+    "/projects/{projectId}": { "schema": "Project", "description": "Published projects catalog; verified admin CRUD." },
+    "/mediaAssets/{assetId}": { "schema": "MediaAsset", "description": "Verified photography, 3D model, and video catalog." },
+    "/services/{serviceId}": { "schema": "Service", "description": "Six multidisciplinary studio services." },
+    "/enquiries/{enquiryId}": { "schema": "Enquiry", "description": "PII-isolated client consultation enquiries." },
+    "/aiDesignRequests/{requestId}": { "schema": "AIDesignRequest", "description": "PII-isolated AI design brief submissions." },
+    "/clientPresentations/{presentationId}": { "schema": "ClientPresentation", "description": "Private share-code presentations (document ID equals shareCode; get-only for clients, list/CRUD for admin)." },
+    "/testimonials/{testimonialId}": { "schema": "Testimonial", "description": "Published client testimonials." },
+    "/journal/{entryId}": { "schema": "JournalEntry", "description": "Published studio journal stories." },
+    "/siteSettings/{settingsId}": { "schema": "SiteSettings", "description": "Public website settings managed by verified admin." }
   }
 }

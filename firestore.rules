@@ -47,8 +47,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'slug', 'number', 'title', 'subtitle', 'category', 'location',
-          'scope', 'summary', 'heroImageUrl', 'transitionVideoUrl',
-          'published', 'order', 'updatedAt'
+          'scope', 'summary', 'designConcept', 'heroImageUrl', 'model3dUrl',
+          'transitionVideoUrl', 'published', 'order', 'updatedAt'
         ]) &&
         data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 100 && data.slug.matches('^[a-z0-9\\-]+$') &&
         data.number is string && data.number.size() >= 2 && data.number.size() <= 6 &&
@@ -58,7 +58,9 @@ service cloud.firestore {
         data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
         isOptionalString(data, 'scope', 200) &&
         data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1200 &&
+        isOptionalString(data, 'designConcept', 1200) &&
         data.heroImageUrl is string && data.heroImageUrl.size() >= 5 && data.heroImageUrl.size() <= 600 &&
+        isOptionalString(data, 'model3dUrl', 600) &&
         isOptionalString(data, 'transitionVideoUrl', 600) &&
         data.published is bool &&
         data.order is number && data.order >= 0 && data.order <= 999 &&
@@ -106,17 +108,114 @@ service cloud.firestore {
 
     function isValidEnquiry(data) {
       return data.keys().hasAll(['name', 'email', 'discipline', 'status', 'createdAt']) &&
-        data.keys().hasOnly(['name', 'email', 'phone', 'discipline', 'message', 'status', 'createdAt']) &&
+        data.keys().hasOnly([
+          'name', 'email', 'phone', 'location', 'propertyType', 'discipline',
+          'budget', 'preferredStyle', 'message', 'leadCategory', 'attachmentNames',
+          'status', 'createdAt'
+        ]) &&
         data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
         data.email is string && data.email.size() >= 5 && data.email.size() <= 180 &&
         data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
         isOptionalString(data, 'phone', 40) &&
+        isOptionalString(data, 'location', 140) &&
+        isOptionalString(data, 'propertyType', 80) &&
         data.discipline is string && data.discipline.size() >= 2 && data.discipline.size() <= 100 &&
-        isOptionalString(data, 'message', 2000) &&
+        isOptionalString(data, 'budget', 80) &&
+        isOptionalString(data, 'preferredStyle', 100) &&
+        isOptionalString(data, 'message', 2500) &&
+        isOptionalString(data, 'leadCategory', 80) &&
+        isOptionalString(data, 'attachmentNames', 400) &&
         data.status is string && data.status in ['new', 'reviewed', 'archived'];
     }
 
-    // 1. Projects Collection (Public published catalog; Verified Admin CRUD)
+    function isValidAIDesignRequest(data) {
+      return data.keys().hasAll([
+          'propertyType', 'roomType', 'preferredStyle', 'briefSummary', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientName', 'clientEmail', 'propertyType', 'roomType', 'preferredStyle',
+          'colorPreference', 'budget', 'briefSummary', 'status', 'createdAt'
+        ]) &&
+        isOptionalString(data, 'clientName', 120) &&
+        isOptionalString(data, 'clientEmail', 180) &&
+        data.propertyType is string && data.propertyType.size() >= 2 && data.propertyType.size() <= 80 &&
+        data.roomType is string && data.roomType.size() >= 2 && data.roomType.size() <= 80 &&
+        data.preferredStyle is string && data.preferredStyle.size() >= 2 && data.preferredStyle.size() <= 100 &&
+        isOptionalString(data, 'colorPreference', 120) &&
+        isOptionalString(data, 'budget', 80) &&
+        data.briefSummary is string && data.briefSummary.size() >= 10 && data.briefSummary.size() <= 4000 &&
+        data.status is string && data.status in ['new', 'reviewed', 'converted'];
+    }
+
+    function isValidClientPresentation(data) {
+      return data.keys().hasAll([
+          'shareCode', 'projectTitle', 'clientName', 'location',
+          'status', 'designNotes', 'viewCount', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shareCode', 'projectTitle', 'clientName', 'location', 'status',
+          'model3dUrl', 'panoramaUrl', 'videoUrl', 'designNotes',
+          'roomsJson', 'materialsJson', 'galleryJson', 'viewCount', 'updatedAt'
+        ]) &&
+        data.shareCode is string && data.shareCode.size() >= 6 && data.shareCode.size() <= 64 &&
+        data.shareCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.projectTitle is string && data.projectTitle.size() >= 2 && data.projectTitle.size() <= 160 &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        data.status is string && data.status in ['draft', 'active', 'archived'] &&
+        isOptionalString(data, 'model3dUrl', 600) &&
+        isOptionalString(data, 'panoramaUrl', 600) &&
+        isOptionalString(data, 'videoUrl', 600) &&
+        data.designNotes is string && data.designNotes.size() >= 2 && data.designNotes.size() <= 4000 &&
+        isOptionalString(data, 'roomsJson', 4000) &&
+        isOptionalString(data, 'materialsJson', 4000) &&
+        isOptionalString(data, 'galleryJson', 4000) &&
+        data.viewCount is number && data.viewCount >= 0 && data.viewCount <= 1000000 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'clientName', 'projectName', 'quote', 'mediaType', 'published', 'order', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'clientName', 'projectName', 'location', 'quote',
+          'mediaType', 'mediaUrl', 'published', 'order', 'updatedAt'
+        ]) &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.projectName is string && data.projectName.size() >= 2 && data.projectName.size() <= 140 &&
+        isOptionalString(data, 'location', 120) &&
+        data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 1200 &&
+        data.mediaType is string && data.mediaType in ['text', 'image', 'video'] &&
+        isOptionalString(data, 'mediaUrl', 600) &&
+        data.published is bool &&
+        data.order is number && data.order >= 0 && data.order <= 99 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll(['title', 'category', 'excerpt', 'published', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'excerpt', 'coverImageUrl', 'published', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 4 && data.title.size() <= 160 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 1200 &&
+        isOptionalString(data, 'coverImageUrl', 600) &&
+        data.published is bool &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['studioTagline', 'heroHeadline', 'primaryPhone', 'studioHours', 'updatedAt']) &&
+        data.keys().hasOnly(['studioTagline', 'heroHeadline', 'primaryPhone', 'secondaryPhone', 'studioHours', 'updatedAt']) &&
+        data.studioTagline is string && data.studioTagline.size() >= 4 && data.studioTagline.size() <= 240 &&
+        data.heroHeadline is string && data.heroHeadline.size() >= 4 && data.heroHeadline.size() <= 160 &&
+        data.primaryPhone is string && data.primaryPhone.size() >= 6 && data.primaryPhone.size() <= 40 &&
+        isOptionalString(data, 'secondaryPhone', 40) &&
+        data.studioHours is string && data.studioHours.size() >= 4 && data.studioHours.size() <= 120 &&
+        data.updatedAt == request.time;
+    }
+
+    // 1. Projects Collection
     match /projects/{projectId} {
       allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
       allow list: if existing().published == true || isAdmin();
@@ -125,14 +224,14 @@ service cloud.firestore {
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'slug', 'number', 'title', 'subtitle', 'category', 'location',
-          'scope', 'summary', 'heroImageUrl', 'transitionVideoUrl',
-          'published', 'order', 'updatedAt'
+          'scope', 'summary', 'designConcept', 'heroImageUrl', 'model3dUrl',
+          'transitionVideoUrl', 'published', 'order', 'updatedAt'
         ])
       );
       allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
     }
 
-    // 2. Media Assets Collection (Authentic LIKAH photography & transition video manifest)
+    // 2. Media Assets Collection
     match /mediaAssets/{assetId} {
       allow get: if isValidId(assetId);
       allow list: if true;
@@ -162,7 +261,7 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(serviceId) && isAdmin();
     }
 
-    // 4. Enquiries Collection (Strict PII Isolation: Public create only, Admin read/manage)
+    // 4. Enquiries Collection (Strict PII Isolation)
     match /enquiries/{enquiryId} {
       allow get: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
       allow list: if isVerifiedUser() && isAdmin();
@@ -179,7 +278,92 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
     }
 
-    // 5. Admins Collection (Read-only for self/admin; no client privilege escalation)
+    // 5. AI Design Requests Collection (Strict PII Isolation)
+    match /aiDesignRequests/{requestId} {
+      allow get: if isVerifiedUser() && isValidId(requestId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidAIDesignRequest(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(requestId) &&
+        isValidAIDesignRequest(incoming()) && (
+          isAdmin() &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(requestId) && isAdmin();
+    }
+
+    // 6. Client Presentations (Private share-code access via get only; list/CRUD strictly admin)
+    match /clientPresentations/{presentationId} {
+      allow get: if isValidId(presentationId) && (existing().status == 'active' || isAdmin());
+      allow list: if isVerifiedUser() && isAdmin();
+      allow create: if isVerifiedUser() && isValidId(presentationId) &&
+        isValidClientPresentation(incoming()) &&
+        incoming().shareCode == presentationId &&
+        isAdmin();
+      allow update: if isValidId(presentationId) && isValidClientPresentation(incoming()) && (
+        (
+          isVerifiedUser() && isAdmin() &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectTitle', 'clientName', 'location', 'status',
+            'model3dUrl', 'panoramaUrl', 'videoUrl', 'designNotes',
+            'roomsJson', 'materialsJson', 'galleryJson', 'viewCount', 'updatedAt'
+          ])
+        ) || (
+          existing().status == 'active' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'updatedAt']) &&
+          incoming().viewCount == existing().viewCount + 1
+        )
+      );
+      allow delete: if isVerifiedUser() && isValidId(presentationId) && isAdmin();
+    }
+
+    // 7. Testimonials Collection
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(testimonialId) && isValidTestimonial(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(testimonialId) && isValidTestimonial(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientName', 'projectName', 'location', 'quote',
+          'mediaType', 'mediaUrl', 'published', 'order', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(testimonialId) && isAdmin();
+    }
+
+    // 8. Studio Journal Collection
+    match /journal/{entryId} {
+      allow get: if isValidId(entryId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(entryId) && isValidJournalEntry(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(entryId) && isValidJournalEntry(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'excerpt', 'coverImageUrl', 'published', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(entryId) && isAdmin();
+    }
+
+    // 9. Website Settings Collection
+    match /siteSettings/{settingsId} {
+      allow get: if isValidId(settingsId);
+      allow list: if true;
+      allow create: if isVerifiedUser() && isValidId(settingsId) && isValidSiteSettings(incoming()) && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(settingsId) && isValidSiteSettings(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studioTagline', 'heroHeadline', 'primaryPhone', 'secondaryPhone', 'studioHours', 'updatedAt'
+        ])
+      );
+      allow delete: if isVerifiedUser() && isValidId(settingsId) && isAdmin();
+    }
+
+    // 10. Admins Collection (Read-only for self/admin; no client privilege escalation)
     match /admins/{adminId} {
       allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
       allow list: if isVerifiedUser() && isAdmin();
