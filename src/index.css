@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #F5F1EA;
+  --color-ivory-bright: #FAF8F4;
+  --color-charcoal: #141311;
+  --color-charcoal-soft: #1E1C19;
+  --color-stone-warm: #DDD6CB;
+  --color-stone-muted: #C7BEB1;
+  --color-taupe: #8B7F71;
+  --color-taupe-deep: #6E6357;
+  --color-bronze: #9E7B56;
+  --color-bronze-light: #B59168;
+}
+
+:root {
+  color-scheme: light;
+  --bg-ivory: #F5F1EA;
+  --bg-charcoal: #141311;
+  --ink-charcoal: #141311;
+  --ink-taupe: #6E6357;
+  --accent-bronze: #9E7B56;
+}
+
+html {
+  background-color: #141311;
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F5F1EA;
+  color: #141311;
+  overflow-x: hidden;
+}
+
+/* Editorial typography defaults */
+.font-editorial {
+  font-family: var(--font-serif);
+  font-feature-settings: "liga" 1, "kern" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Custom subtle architectural scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #141311;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6E6357;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9E7B56;
+}
+
+/* Desktop custom cursor support without breaking accessibility */
+@media (pointer: fine) {
+  body.custom-cursor-active {
+    cursor: none;
+  }
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active [data-cursor] {
+    cursor: none;
+  }
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
